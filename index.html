@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Seberapa Gay Kamu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #444;
+        }
+
+        #result-display {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ff4757;
+            margin: 1.5rem 0;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 75, 43, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .info {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        #chance-text {
+            font-weight: bold;
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Seberapa Gay Kamu? 🌈</h1>
+        
+        <div id="result-display">0%</div>
+        
+        <button id="spinBtn" onclick="hitungGay()">SPIN SEKARANG!</button>
+        
+        <p class="info">Sisa kesempatan hari ini: <span id="chance-text">2</span></p>
+        <p style="font-size: 0.7rem; color: #aaa;">Ini Rill Jir!</p>
+    </div>
+
+    <script>
+        const MAX_SPINS = 2;
+        const btn = document.getElementById('spinBtn');
+        const chanceDisplay = document.getElementById('chance-text');
+        const resultDisplay = document.getElementById('result-display');
+
+        // Fungsi untuk mengecek sisa spin berdasarkan tanggal hari ini
+        function getSpinData() {
+            const today = new Date().toDateString();
+            const savedData = JSON.parse(localStorage.getItem('gayTest_data'));
+
+            if (!savedData || savedData.date !== today) {
+                // Jika hari baru, reset jatah spin
+                return { date: today, count: 0 };
+            }
+            return savedData;
+        }
+
+        function updateUI() {
+            const data = getSpinData();
+            const sisa = MAX_SPINS - data.count;
+            chanceDisplay.innerText = sisa;
+            
+            if (sisa <= 0) {
+                btn.disabled = true;
+                btn.innerText = "Jatah Habis!";
+            }
+        }
+
+        function hitungGay() {
+            let data = getSpinData();
+
+            if (data.count >= MAX_SPINS) {
+                alert("Jatah kamu sudah habis hari ini! Coba lagi besok.");
+                return;
+            }
+
+            // Jalankan Proses Spin
+            btn.disabled = true;
+            btn.innerText = "Menganalisa DNA...";
+
+            // LOGIKA CHANCE 100% LEBIH BESAR
+            // Kita gunakan angka random 1-10. Jika dapet 1, 2, atau 3 (30% peluang), langsung set ke 100%.
+            let target;
+            let luckyDraw = Math.floor(Math.random() * 10) + 1; 
+            
+            if (luckyDraw <= 3) {
+                target = 100; // Peluang 30% dapet angka 100
+            } else {
+                target = Math.floor(Math.random() * 101); // Sisanya acak normal
+            }
+
+            let count = 0;
+            const counter = setInterval(() => {
+                if (count >= target) {
+                    clearInterval(counter);
+                    resultDisplay.innerText = target + "%";
+                    
+                    // Simpan penggunaan spin
+                    data.count += 1;
+                    localStorage.setItem('gayTest_data', JSON.stringify(data));
+                    
+                    updateUI();
+                    if (data.count < MAX_SPINS) {
+                        btn.innerText = "Coba Lagi!";
+                    }
+                } else {
+                    count++;
+                    resultDisplay.innerText = count + "%";
+                }
+            }, 15);
+        }
+
+        // Jalankan pengecekan saat halaman dimuat
+        updateUI();
+    </script>
+
+</body>
+</html>
